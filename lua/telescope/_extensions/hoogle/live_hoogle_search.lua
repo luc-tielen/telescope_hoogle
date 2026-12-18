@@ -18,7 +18,9 @@ local function prompt_to_hoogle_cmd(opts)
     local count = opts.count or 50
     return {
       command = 'hoogle',
-      args = vim.tbl_flatten { '--json', '--count=' .. count, '--', prompt }
+      args = vim.iter { '--json', '--count=' .. count, '--', prompt }
+        :flatten(math.huge)
+        :totable()
     }
   end
 
@@ -139,9 +141,8 @@ local function live_hoogle_search(opts)
 end
 
 local function setup(opts)
-  if vim.fn.executable('hoogle') == '1' then
+  if vim.fn.executable('hoogle') ~= 1 then
     error("telescope_hoogle: 'hoogle' executable not found! Aborting.")
-    return
   end
 
   opts = merge(opts or {}, {
