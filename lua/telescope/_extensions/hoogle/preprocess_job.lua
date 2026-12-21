@@ -18,6 +18,15 @@ local function default_preprocess(data)
   return {data}
 end
 
+local function on_stderr(_, data)
+  if not data or data == '' then
+    return
+  end
+  vim.schedule(function()
+    vim.notify('telescope_hoogle: ' .. data, vim.log.levels.ERROR)
+  end)
+end
+
 --- Create a new finder command
 ---
 ---@param opts table Keys:
@@ -89,7 +98,7 @@ function JobFinder:_find(prompt, process_result, process_complete)
     enable_recording = false,
 
     on_stdout = on_output,
-    on_stderr = on_output,
+    on_stderr = on_stderr,
 
     on_exit = process_complete
   }
